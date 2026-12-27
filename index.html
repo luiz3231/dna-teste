@@ -103,11 +103,17 @@ details summary { cursor:pointer; font-weight:600; } details .pista { margin-top
 
 .palco { min-height:calc(100vh - 56px); display:grid; place-content:center; justify-items:center; gap:22px; text-align:center; padding:32px 24px 130px; }
 .palco h2 { font-size:clamp(1.6rem,4.4vw,3rem); max-width:22ch; } .palco p { max-width:58ch; } .palco .ficha h2 { font-size:1.45rem; }
-.envelope { position:relative; width:min(370px,84vw); aspect-ratio:3/2; padding:0; margin-top:90px; color:var(--tinta); }
+@property --q { syntax:'<percentage>'; inherits:true; initial-value:0%; }
+.carta-dna { position:relative; margin-top:90px; } .envelope { position:relative; display:block; width:min(370px,84vw); aspect-ratio:3/2; padding:0; color:var(--tinta); } .envelope:disabled { opacity:1; }
+.queimando { animation:queima 1.9s linear both; } .queimando .envelope { -webkit-mask-image:linear-gradient(to top,transparent var(--q),#000 calc(var(--q) + 9%)); mask-image:linear-gradient(to top,transparent var(--q),#000 calc(var(--q) + 9%)); filter:brightness(.8) sepia(.5); }
+.fogo { display:none; position:absolute; left:-3%; right:-3%; bottom:var(--q); height:0; } .queimando .fogo { display:flex; align-items:flex-end; }
+.fogo i { flex:1; height:92px; margin:0 -9px -26px; border-radius:50% 50% 46% 46% / 74% 74% 26% 26%; background:radial-gradient(60% 50% at 50% 82%,#fff1b8 0,#ffb13d 38%,#e2571a 68%,transparent 100%); filter:blur(1.5px); transform-origin:50% 100%; animation:lingua .34s ease-in-out infinite alternate; } .fogo i:nth-child(2n) { height:126px; animation-duration:.27s; animation-delay:-.1s; } .fogo i:nth-child(3n) { height:70px; animation-duration:.41s; animation-delay:-.2s; }
+.correio { gap:14px; padding-top:20px; } .correio h2 { max-width:none; font-size:clamp(1.5rem,3.6vw,2.6rem); }
+.cinzas { display:grid; justify-items:center; gap:12px; animation:surge .7s ease-out; } .cinzas .desenho { width:64px; height:64px; color:var(--brasa); filter:drop-shadow(0 0 18px #e2742a); }
 .envelope .fundo { position:absolute; inset:0; background:#6b4f28; }
 .envelope .folha { position:absolute; left:6%; right:6%; top:8%; bottom:8%; background:var(--papel); padding:16px 14px; transition:transform .7s cubic-bezier(.2,.8,.2,1); font-size:1.5rem; box-shadow:inset 0 0 30px #7a5a2a88; } .envelope .folha.pai { color:var(--sangue); }
 .envelope .folha small { display:block; font:500 1.05rem/1.3 Grenze,serif; color:var(--tinta); margin-top:6px; }
-.envelope .frente { position:absolute; inset:0; background:linear-gradient(#a37d42,#7d5c2b); clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%); display:grid; place-items:end center; padding-bottom:14px; font-weight:700; }
+.envelope .frente { position:absolute; inset:0; background:linear-gradient(#a37d42,#7d5c2b); clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%); display:grid; place-items:end center; padding-bottom:32px; font-weight:700; font-size:1.15rem; }
 .envelope::after { content:''; position:absolute; left:50%; top:52%; width:54px; height:54px; margin:-27px; border-radius:46% 54% 50% 50%; background:radial-gradient(circle at 38% 34%,#d0483e,#7d1a1a 62%); box-shadow:0 3px 8px #0008; transition:opacity .3s; } .envelope[aria-expanded=true]::after { opacity:0; }
 .envelope[aria-expanded=true] .folha { transform:translateY(-60%); }
 .votos { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:900px; } .votos li { background:var(--pedra-2); border-left:3px solid var(--sangue); padding:.35em 1em; animation:surge .5s ease-out both; }
@@ -132,7 +138,7 @@ details summary { cursor:pointer; font-weight:600; } details .pista { margin-top
 @keyframes surge { from { opacity:0; filter:blur(6px) } to { opacity:1; filter:none } }
 @keyframes faixa { 0% { opacity:0; letter-spacing:0 } 18%,72% { opacity:1 } 100% { opacity:0; letter-spacing:.09em } }
 @keyframes some { to { opacity:0; visibility:hidden } } @keyframes enche { from { width:0 } to { width:100% } }
-@keyframes nevoa { from { transform:translateX(-60px) } to { transform:translateX(60px) } } @keyframes sobe { to { transform:translate(60px,-105vh); opacity:0 } } @keyframes fogo { from { transform:scale(1,.94) skewX(-1.5deg) } to { transform:scale(.97,1.07) skewX(2deg) } } @keyframes luz { from { opacity:.7 } to { opacity:1 } }
+@keyframes nevoa { from { transform:translateX(-60px) } to { transform:translateX(60px) } } @keyframes queima { from { --q:0% } 88% { opacity:1 } to { --q:104%; opacity:0 } } @keyframes lingua { from { transform:scale(.86,.8) skewX(-5deg) } to { transform:scale(1.06,1.12) skewX(6deg) } } @keyframes sobe { to { transform:translate(60px,-105vh); opacity:0 } } @keyframes fogo { from { transform:scale(1,.94) skewX(-1.5deg) } to { transform:scale(.97,1.07) skewX(2deg) } } @keyframes luz { from { opacity:.7 } to { opacity:1 } }
 @media (max-width:820px) { .cha-dentro { grid-template-columns:1fr; gap:26px; } .fogueira { width:190px; } .cartao { padding:24px; } .espera { grid-template-columns:minmax(0,1fr); padding:18px 12px 150px; } .convite { grid-template-columns:auto auto; gap:12px 26px; justify-content:center; align-items:center; } .convite h2 { grid-column:1/-1; } .taros { grid-template-columns:repeat(3,minmax(0,1fr)); } .mesa { grid-template-columns:minmax(0,1fr); padding:18px 14px 180px; } .coluna { display:contents; } .mesa > section { order:1; } .coluna > .ficha,.coluna > .caixa { order:2; } .topo { padding:10px 14px; } .topo .direita { margin-left:0; } .barra { padding:12px 14px; } }
 @media (max-width:600px) { .convite { grid-template-columns:1fr; } .taros { grid-template-columns:repeat(2,minmax(0,1fr)); } .topo .direita { display:none; } .som { margin-left:auto; }
   .roda { min-height:0; } .centro { position:static; transform:none; } .centro .fogueira { width:120px; } .gente { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:12px 4px; margin-top:12px; } .gente li { position:relative; left:auto; top:auto; transform:none; width:auto; align-content:start; } .gente button { right:4px; } }
@@ -285,6 +291,19 @@ const SONS                         = {
   suspense: Array.from({ length: 16 }, (_, i)       => [110 + i * 6, i * .18, .16, 'square']),
   final: [[73, 3.2, 2.4, 'sawtooth'], [110, 3.2, 2.4, 'sine'], [147, 3.25, 2.2, 'sine'], [220, 3.3, 2, 'sine']],
 };
+// Papel queimando: chiado com estalos.
+function tocarFogo(dura        ) {
+  if (!volume) return;
+  try {
+    const { ctx, saida } = ligarAudio();
+    const n = Math.floor(ctx.sampleRate * dura), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let estalo = 0;
+    for (let i = 0; i < n; i++) { if (Math.random() < 14 / ctx.sampleRate) estalo = 1; estalo *= .995; d[i] = (Math.random() * 2 - 1) * (.16 + estalo * .8) * Math.sin(Math.PI * i / n); }
+    const fonte = ctx.createBufferSource(), filtro = ctx.createBiquadFilter();
+    fonte.buffer = b; filtro.type = 'bandpass'; filtro.frequency.value = 1500; filtro.Q.value = .4;
+    fonte.connect(filtro).connect(saida); fonte.start();
+  } catch { /* sem som */ }
+}
 function tocarMudanca(velha              , nova       ) {
   if (!velha || velha.partida !== nova.partida) return;
   if (nova.falas.length > velha.falas.length && nova.rodada === velha.rodada) {
@@ -526,6 +545,7 @@ const DESENHOS                         = {
   dobro: '<path d="M4 24h40v20H4z"/><path d="M14 24h20v4H14z" fill="#1a1510"/><path d="m11 4 13 3-3 17H9zM27 7l13-3 0 20H27z"/><path d="m13 12 3 4 5-6M30 13l3 4 5-7" fill="none" stroke="#1a1510" stroke-width="3"/>',
   segura: `<path d="M8 22h32v24H8z"/><path d="M14 22v-7c0-14 20-14 20 0v7" ${L} style="stroke-width:5"/><path d="M24 29a4 4 0 0 1 2 7v5h-4v-5a4 4 0 0 1 2-7z" fill="#1a1510"/>`,
   perito: `<circle cx="20" cy="20" r="14" ${L} style="stroke-width:5"/><path d="m30 30 14 14" ${L} style="stroke-width:7"/><path d="M15 12c10 4 10 12 0 16M25 12c-10 4-10 12 0 16" fill="none" stroke="currentColor" stroke-width="2.500"/>`,
+  fogo: '<path d="M25 2c2 12 15 17 15 30 0 9-7 14-16 14S8 41 8 32c0-8 5-11 7-18 4 3 5 6 5 9 4-6 6-12 5-21z"/><path d="M24 28c1 5 7 6 7 11 0 4-3 6-7 6s-7-2-7-6c0-5 6-6 7-11z" fill="#1a1510"/>',
   bebe: '<path d="M19 2q5-3 10 0l2 9H17zM14 11h20v6H14zM15 17h18c5 5 5 9 5 14v15H10V31c0-5 0-9 5-14z"/><path d="M38 25h-8M38 32h-6M38 39h-8" stroke="#1a1510" stroke-width="3"/>',
   boca: '<path d="M4 6h40v28H24L12 45V34H4z"/><path d="M12 15h24M12 24h16" stroke="#1a1510" stroke-width="4"/>',
   carta: '<path d="M3 9h42v31H3z"/><path d="m3 9 21 18L45 9" fill="none" stroke="#1a1510" stroke-width="3"/><circle cx="24" cy="27" r="6" fill="#a02822"/>',
@@ -606,15 +626,31 @@ const topo = (v       ) => `<header class="topo"><span class="gordo">DNA Teste</
 const barra = (v       , texto        , botao = '') => `<div class="barra"><p>${texto}</p>${v.souAnfitriao ? botao : ''}</div>`;
 const botaoContinuar = (v       , texto        , classe = '') => `<button class="botao ${classe}" data-acao="continuar" data-fase="${v.fase}"${v.defesa ? ` data-vez="${v.defesa.vez}"` : ''}>${texto}</button>`;
 
+// Depois de lida, a carta queima e não volta, nem recarregando a página.
+const estaCarta = (v       ) => `${sessao?.codigo}-${v.partida}`;
+const cartaQueimada = (v       ) => localStorage.getItem('dna-queimada') === estaCarta(v);
+const FECHAR_MS = 450, QUEIMAR_MS = 1900;
+function queimarCarta(b             , v       ) {
+  localStorage.setItem('dna-queimada', estaCarta(v));
+  ultimaTela = telaCarta(v); // a tela já é outra, mas só troca quando o fogo acabar
+  b.querySelector('.frente') .textContent = '';
+  b.querySelector('.folha') .textContent = '';
+  b.setAttribute('aria-expanded', 'false');
+  (b                     ).disabled = true;
+  setTimeout(() => { b.parentElement .classList.add('queimando'); tocarFogo(QUEIMAR_MS / 1000); }, FECHAR_MS);
+  setTimeout(() => { if (b.isConnected) { ultimaTela = ''; desenhar(); } }, FECHAR_MS + QUEIMAR_MS);
+}
+
 function envelope(v       ) {
   if (!v.eu.carta) return '';
+  if (cartaQueimada(v)) return `<div class="cinzas">${desenho('fogo')}<p><b>A carta virou cinza.</b> Se esquecer o que leu, está na sua ficha secreta.</p></div>`;
   const pai = v.eu.carta === 'pai';
   const texto = !cartaAberta ? '' : pai ? 'Você é o pai<small>Faça a mesa te liberar sem dar na cara. Na sua ficha tem uma sabotagem.</small>' : 'Não é você<small>Você é inocente. Descubra quem é o pai e não deixe ele sair.</small>';
-  return `<button class="envelope" data-acao="carta" aria-expanded="${cartaAberta}"><span class="fundo"></span><span class="folha gordo ${cartaAberta && pai ? 'pai' : ''}">${texto}</span><span class="frente">${cartaAberta ? 'Fechar a carta' : 'Abrir a carta'}</span></button>`;
+  return `<div class="carta-dna"><button class="envelope" data-acao="carta" aria-expanded="${cartaAberta}"><span class="fundo"></span><span class="folha gordo ${cartaAberta && pai ? 'pai' : ''}">${texto}</span><span class="frente">${cartaAberta ? 'Fechar e queimar' : 'Abrir a carta'}</span></button><span class="fogo" aria-hidden="true">${'<i></i>'.repeat(9)}</span></div>`;
 }
 
 function telaCarta(v       ) {
-  return `${topo(v)}<div class="palco"><h2>Chegou o resultado do DNA</h2>
+  return `${topo(v)}<div class="palco correio"><h2>Chegou o resultado do DNA</h2>
     <p>Todo mundo recebeu uma carta. Abra a sua sem ninguém ver. Se estiver compartilhando a tela, pare antes.</p>${envelope(v) || '<p>Você entra na próxima partida.</p>'}</div>
     ${barra(v, v.souAnfitriao ? 'Quando todos tiverem lido, continue.' : `${h(v.anfitriao)} continua quando todos tiverem lido.`, botaoContinuar(v, 'Todo mundo leu'))}`;
 }
@@ -702,7 +738,7 @@ function telaMesa(v       ) {
     const nomeCarta = cartaNaMao && v.eu.tretas.find(c => c.id === cartaNaMao)?.nome;
     const vivos = v.suspeitos.filter(s => !s.eliminado).length;
     rodape = barra(v, nomeCarta ? `<b>${h(nomeCarta)}:</b> escolha ${cartaNaMao === 'perito' ? 'uma pista' : 'uma pessoa'}.`
-      : `<b id="tempo" class="gordo"></b> ${v.saem ? 'Conversem, acusem e duvidem.' : 'Rodada de aquecimento: ninguém sai antes do DNA.'}${v.eu.jaDuvidei ? ' Você já usou seu Duvido.' : ''}`,
+      : `<b id="tempo" class="gordo"></b> ${v.saem ? 'Conversem, acusem e duvidem.' : 'Rodada de aquecimento: ninguém sai antes do DNA.'}${v.eu.jaDuvidei ? ' Você já usou seu Duvido.' : ''}${v.souAnfitriao ? '' : ` ${h(v.anfitriao)} ${v.saem ? 'abre a votação' : 'chama a próxima rodada'}.`}`,
       botaoContinuar(v, !v.saem ? 'Próxima rodada' : vivos === 2 ? 'Ir para as defesas' : 'Abrir votação'));
   }
   return `${topo(v)}<div class="mesa"><div class="coluna">
@@ -802,10 +838,11 @@ app.addEventListener('click', ev => {
     }
     case 'mirar': { const carta = cartaNaMao; cartaNaMao = null; agir('treta', { carta, id, traco }); return; }
     case 'carta':
+      if (cartaAberta) { cartaAberta = false; if (v) queimarCarta(b, v); return; }
       // Muda só o envelope, para a folha deslizar.
-      cartaAberta = !cartaAberta;
-      if (cartaAberta) tocar(SONS.carta);
-      if (v) { const m = document.createElement('div'); m.innerHTML = envelope(v); const n = m.firstElementChild ;
+      cartaAberta = true;
+      tocar(SONS.carta);
+      if (v) { const m = document.createElement('div'); m.innerHTML = envelope(v); const n = m.querySelector('.envelope') ;
         b.querySelector('.folha') .className = n.querySelector('.folha') .className; b.querySelector('.folha') .innerHTML = n.querySelector('.folha') .innerHTML; b.querySelector('.frente') .textContent = n.querySelector('.frente') .textContent;
         b.setAttribute('aria-expanded', String(cartaAberta)); ultimaTela = telaCarta(v); }
       return;
