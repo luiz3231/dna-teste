@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Teste</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍼%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chango&family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --tinta:#22285c; --azul:#a5dcf4; --azul-claro:#e3f4fb; --rosa:#ff9dbd; --rosa-claro:#ffe3ec; --banana:#ffd84a; --carimbo:#c4183c; --papel:#fff; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; background:var(--azul-claro); color:var(--tinta); font:400 17px/1.5 'Hanken Grotesk',system-ui,sans-serif; }
+h1,h2,.gordo { font-family:Chango,'Arial Black',sans-serif; font-weight:400; line-height:1.1; margin:0; text-wrap:balance; }
+h2 { font-size:1.45rem; }
+h3 { font-size:1.05rem; font-weight:800; margin:0; }
+p { margin:0; }
+button,input { font:inherit; color:inherit; }
+button { cursor:pointer; border:0; }
+button:disabled { cursor:default; opacity:.55; }
+:focus-visible { outline:3px solid var(--carimbo); outline-offset:2px; }
+.botao { background:var(--tinta); color:#fff; font-weight:800; padding:.7em 1.3em; border-radius:999px; }
+.botao.claro { background:var(--papel); color:var(--tinta); }
+.linkinho { background:none; padding:.2em 0; text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+
+/* Entrada: metade azul, metade rosa, como num chá revelação */
+.cha { min-height:100vh; display:grid; place-items:center; padding:24px; background:linear-gradient(100deg,var(--azul) 50%,var(--rosa) 50%); }
+.cha-dentro { width:min(960px,100%); display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+.cha h1 { font-size:clamp(3rem,8.5vw,6rem); }
+.cha .frase { font-size:1.15rem; margin-top:16px; max-width:26ch; }
+.cartao { background:var(--papel); border-radius:28px; padding:28px; display:grid; gap:18px; }
+.campo { display:grid; gap:6px; font-weight:600; }
+.campo input { border:2px solid var(--tinta); border-radius:12px; padding:.6em .8em; width:100%; background:#fff; font-weight:400; }
+.juntos { display:flex; gap:10px; align-items:end; }
+.juntos .campo { flex:1; min-width:0; }
+.moca { display:block; width:min(280px,70%); height:auto; }
+
+/* Sala de espera */
+.espera { width:min(920px,100%); margin:0 auto; padding:40px 24px; display:grid; gap:32px; }
+.codigo { font-size:clamp(2.6rem,9vw,4.8rem); letter-spacing:.06em; }
+.gente { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
+.gente li { background:var(--papel); border-radius:999px; padding:.45em 1em; font-weight:600; display:flex; gap:10px; align-items:center; }
+.gente li:nth-child(even) { background:var(--rosa-claro); }
+.gente button { background:none; text-decoration:underline; font-size:.85rem; }
+.regras { columns:2 300px; column-gap:40px; max-width:75ch; }
+.regras p { break-inside:avoid; margin-bottom:12px; }
+
+/* Jogo */
+.topo { background:var(--tinta); color:#fff; padding:14px 24px; display:flex; gap:6px 28px; align-items:center; flex-wrap:wrap; }
+.topo .gordo { font-size:1.25rem; }
+.topo .direita { margin-left:auto; }
+.mesa { display:grid; grid-template-columns:minmax(290px,360px) minmax(0,1fr); gap:24px; padding:24px 24px 120px; max-width:1500px; margin:0 auto; align-items:start; }
+.coluna { display:grid; gap:20px; }
+.pistas { background:var(--rosa); border-radius:28px 28px 28px 6px; padding:22px; display:grid; gap:16px; }
+.pista { display:grid; gap:2px; }
+.pista strong { font-weight:800; }
+.pista .indica { font-size:.92rem; }
+details summary { cursor:pointer; font-weight:600; }
+details .pista { margin-top:10px; }
+.falas { display:grid; gap:10px; }
+.fala { background:var(--papel); border-radius:18px 18px 18px 4px; padding:12px 16px; }
+.fala small { display:block; }
+.ficha { background:var(--banana); padding:20px 22px; border-radius:6px; display:grid; gap:10px; }
+.ficha ul { margin:0; padding-left:1.1em; }
+.quadro h2 { margin-bottom:6px; }
+.rolagem { overflow-x:auto; margin-top:16px; border-radius:16px; background:var(--papel); }
+table { border-collapse:collapse; width:100%; font-size:.95rem; }
+th,td { text-align:left; padding:12px 14px; border-bottom:1px solid #22285c22; vertical-align:middle; min-width:128px; }
+tr:last-child > * { border-bottom:0; }
+thead th { vertical-align:bottom; background:var(--azul); }
+thead small { display:block; font-weight:400; }
+tbody th { position:sticky; left:0; background:var(--papel); min-width:190px; z-index:1; }
+thead th:first-child { position:sticky; left:0; z-index:2; }
+tbody th span { display:block; font-weight:400; font-size:.88rem; }
+td.bate { background:var(--banana); font-weight:600; }
+tr.fora > * { color:#22285c99; }
+tr.fora th b { text-decoration:line-through; }
+tr.fora td.bate { background:#ffd84a55; }
+.placar { font-weight:800; font-variant-numeric:tabular-nums; }
+.segredo { background:var(--tinta); color:#fff; border-radius:8px; padding:.35em .7em; font-weight:600; }
+.segredo.parado { background:none; color:inherit; padding:0; display:inline; font-weight:400; }
+.votar { background:var(--carimbo); color:#fff; font-weight:800; border-radius:999px; padding:.35em 1em; margin-top:6px; }
+.votar.meu { background:var(--tinta); }
+.barra { position:fixed; inset:auto 0 0 0; background:var(--papel); border-top:3px solid var(--tinta); padding:14px 24px; display:flex; gap:12px 24px; align-items:center; justify-content:space-between; flex-wrap:wrap; z-index:5; }
+.barra p { max-width:70ch; }
+
+/* Carta e finais */
+.palco { min-height:calc(100vh - 60px); display:grid; place-content:center; justify-items:center; gap:22px; text-align:center; padding:32px 24px 120px; }
+.palco h2 { font-size:clamp(1.8rem,5vw,3.2rem); max-width:20ch; }
+.palco p { max-width:56ch; }
+.envelope { position:relative; width:min(360px,84vw); aspect-ratio:3/2; background:none; padding:0; margin-top:70px; }
+.envelope .fundo { position:absolute; inset:0; background:#d9a765; border-radius:8px; }
+.envelope .folha { position:absolute; left:7%; right:7%; top:10%; bottom:8%; background:var(--papel); border-radius:4px; padding:16px 12px; transition:transform .5s cubic-bezier(.2,.8,.2,1); font-size:1.35rem; }
+.envelope .folha small { display:block; font:400 .95rem/1.35 'Hanken Grotesk',sans-serif; margin-top:6px; }
+.envelope .frente { position:absolute; inset:0; background:#e9bd80; border-radius:8px; clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%); display:grid; place-items:end center; padding-bottom:16px; font-weight:800; }
+.envelope[aria-expanded=true] .folha { transform:translateY(-52%); }
+.votos { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; }
+.palco.azul { background:var(--azul); } .palco.rosa { background:var(--rosa); }
+.carimbo { font-size:clamp(2.2rem,7vw,4.6rem)!important; color:var(--carimbo); }
+.palco.rosa .carimbo { color:var(--tinta); }
+.erro { position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:var(--carimbo); color:#fff; padding:.7em 1.2em; border-radius:12px; font-weight:600; z-index:9; max-width:90vw; }
+.erro:empty { display:none; }
+@media (max-width:820px) {
+  .cha { background:linear-gradient(170deg,var(--azul) 45%,var(--rosa) 45%); }
+  .cha-dentro { grid-template-columns:1fr; gap:24px; } .cha .moca { width:130px; }
+  .mesa { grid-template-columns:minmax(0,1fr); padding:16px 16px 170px; }
+  .topo .direita { margin-left:0; }
+  tbody th { min-width:140px; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="erro" id="erro" role="alert"></div>
+<script type="module">// O que aparece no navegador. As regras ficam no servidor: aqui só se mostra e se clica.
+
+
+const API = 'https://qcoyasvxqdtwdaffwvrd.supabase.co/functions/v1/jogo';
+const INTERVALO_MS = 2000;
+const ABA_ESCONDIDA_MS = 15000;
+
+
+
+
+
+const app = document.getElementById('app') ;
+const caixaErro = document.getElementById('erro') ;
+const CHAVE = 'dna-teste';
+
+let sessao                = JSON.parse(sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE) || 'null');
+let v               = null;
+let ultimaTela = '';
+let pedidos = 0; // conta as ações, para descartar consultas que ficaram velhas
+let ocupado = false;
+let fichaAberta = false;
+let cartaAberta = false;
+let relogio = 0;
+let apagarErro = 0;
+
+const h = (t         ) => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const nomes = (l          ) => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l.at(-1);
+
+function guardar(s               ) {
+  sessao = s;
+  for (const lugar of [sessionStorage, localStorage]) s ? lugar.setItem(CHAVE, JSON.stringify(s)) : lugar.removeItem(CHAVE);
+}
+function avisar(texto        ) {
+  caixaErro.textContent = texto;
+  clearTimeout(apagarErro);
+  apagarErro = window.setTimeout(() => { caixaErro.textContent = ''; }, 5000);
+}
+
+// ---------- conversa com o servidor ----------
+async function pedir(corpo                         )                    {
+  const r = await fetch(API, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...sessao, ...corpo }), signal: AbortSignal.timeout(12000),
+  });
+  return await r.json();
+}
+
+async function agir(tipo        , dados                          = {}) {
+  if (ocupado) return;
+  ocupado = true;
+  pedidos++;
+  try {
+    const r = await pedir({ tipo, ...dados });
+    if (r.erro) avisar(r.erro);
+    else if (r.visao) {
+      if (r.codigo && r.token) guardar({ codigo: r.codigo, token: r.token });
+      receber(r.visao);
+    }
+  } catch { avisar('Sem conexão com o jogo. Confira a internet e tente de novo.'); }
+  finally { ocupado = false; pedidos++; agendar(); }
+}
+
+async function consultar() {
+  if (!sessao) return;
+  const antes = pedidos;
+  try {
+    const r = await pedir({ tipo: 'ver' });
+    if (antes === pedidos) {
+      if (r.visao) receber(r.visao);
+      else if (r.erro && !r.erro.startsWith('O servidor')) { guardar(null); v = null; desenhar(); avisar(r.erro); }
+    }
+  } catch { avisar('Sem conexão com o jogo. Tentando de novo.'); }
+  agendar();
+}
+function agendar() {
+  clearTimeout(relogio);
+  if (sessao) relogio = window.setTimeout(consultar, document.hidden ? ABA_ESCONDIDA_MS : INTERVALO_MS);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !ocupado) { clearTimeout(relogio); consultar(); } });
+
+function receber(nova       ) {
+  if (!v || v.partida !== nova.partida) fichaAberta = cartaAberta = false;
+  const outraTela = !v || v.fase !== nova.fase || v.rodada !== nova.rodada;
+  const continuaNaMesa = v?.fase === 'pistas' && nova.fase === 'votacao';
+  v = nova;
+  desenhar();
+  if (outraTela && !continuaNaMesa) scrollTo(0, 0);
+}
+
+// ---------- telas ----------
+const MOCA = `<svg class="moca" viewBox="0 0 240 300" role="img" aria-label="Moça grávida com um ponto de interrogação na barriga">
+<path d="M70 92c-8-58 28-80 54-80s60 20 52 84c-4 34 8 50 14 62H60c10-16 14-36 10-66z" fill="#22285c"/>
+<path d="M106 118h32v34h-32z" fill="#c98660"/><ellipse cx="122" cy="84" rx="37" ry="43" fill="#dd9b73"/>
+<path d="M84 80c4-34 24-42 40-42s36 10 36 42c-18-4-32-12-40-24-8 14-20 22-36 24z" fill="#22285c"/>
+<circle cx="108" cy="88" r="4" fill="#22285c"/><circle cx="137" cy="88" r="4" fill="#22285c"/>
+<path d="M110 106q12 10 25 0" fill="none" stroke="#22285c" stroke-width="4" stroke-linecap="round"/>
+<path d="M74 160c12-14 84-14 98 0 12 14 34 58 34 92 0 28-10 48-10 48H66s4-30 2-60c-2-28-6-64 6-80z" fill="#c4183c"/>
+<circle cx="152" cy="232" r="54" fill="#d92a50"/>
+<text x="152" y="256" text-anchor="middle" font-family="Chango,Arial Black,sans-serif" font-size="66" fill="#ffd84a">?</text>
+<path d="M80 172c-22 30-24 76 14 92l24 4" fill="none" stroke="#dd9b73" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function telaEntrada() {
+  const sala = new URLSearchParams(location.search).get('sala') || '';
+  return `<div class="cha"><div class="cha-dentro">
+    <div>${MOCA}<h1>DNA Teste</h1><p class="frase">Ela está grávida, um de vocês é o pai e ninguém vai assumir.</p></div>
+    <form class="cartao" data-form="entrar">
+      <label class="campo">Seu nome<input name="nome" maxlength="16" autocomplete="off" required></label>
+      <div class="juntos"><label class="campo">Código da sala<input name="codigo" maxlength="5" value="${h(sala)}" autocomplete="off" autocapitalize="characters" placeholder="5 letras"></label>
+      <button class="botao">Entrar</button></div>
+      <button class="linkinho" type="button" data-acao="criar">Não tem sala? Criar uma sala nova</button>
+    </form></div></div>`;
+}
+
+function telaEspera(v       ) {
+  const n = v.sala.filter(j => !j.ausente).length;
+  return `<div class="espera">
+    <div><p>Código da sala</p><p class="gordo codigo">${h(sessao?.codigo)}</p>
+      <button class="linkinho" data-acao="copiar">Copiar convite</button></div>
+    <div><h2>Na sala: ${v.sala.length} de 10</h2><br><ul class="gente">${v.sala.map(j => `<li>${h(j.nome)}${j.id === v.eu.id ? ' (você)' : ''}${j.anfitriao ? ', anfitrião' : ''}${j.ausente ? ', ausente' : ''}
+      ${v.souAnfitriao && j.id !== v.eu.id ? `<button data-acao="remover" data-id="${h(j.id)}">remover</button>` : ''}</li>`).join('')}</ul></div>
+    <div>${v.souAnfitriao
+      ? `<button class="botao" data-acao="comecar" ${n < 2 ? 'disabled' : ''}>Começar partida</button>${n < 2 ? '<p>Precisa de pelo menos 2 jogadores.</p>' : n === 2 ? '<p>Com 2 jogadores, entram mais 2 suspeitos da casa.</p>' : ''}`
+      : `<p><b>Esperando ${h(v.anfitriao)} começar.</b></p>`}</div>
+    <div><h2>Como funciona</h2><br><div class="regras">
+      <p><b>Um de vocês é o pai.</b> No começo ninguém sabe quem é, nem ele.</p>
+      <p><b>A cada rodada saem duas pistas.</b> A maioria é verdadeira, mas algumas enganam.</p>
+      <p><b>Todo mundo tem segredos.</b> Pode mentir sobre eles, até alguém perguntar para a moça.</p>
+      <p><b>Votem em quem não é o pai.</b> O mais votado sai, mas continua votando.</p>
+      <p><b>No meio do jogo chega a carta.</b> Só o pai descobre que é ele. Aí ele tenta ser eliminado sem dar na cara.</p>
+      <p><b>Se o pai sobrar por último, os inocentes ganham.</b> Se ele for eliminado, ele escapou.</p>
+    </div></div></div>`;
+}
+
+const topo = (v       ) => `<header class="topo"><span class="gordo">DNA Teste</span><span>Rodada ${v.rodada} de ${v.totalRodadas}</span>
+  <span class="direita">Sala ${h(sessao?.codigo)}</span></header>`;
+
+const barra = (v       , texto        , botao = '') => `<div class="barra"><p>${texto}</p>${v.souAnfitriao ? botao : ''}</div>`;
+const botaoContinuar = (v       , texto        ) => `<button class="botao" data-acao="continuar" data-fase="${v.fase}">${texto}</button>`;
+
+function envelope(v       ) {
+  if (!v.eu.carta) return '';
+  const pai = v.eu.carta === 'pai';
+  const texto = !cartaAberta ? '' : pai ? 'É você.<small>Você é o pai. Tente ser eliminado sem ninguém perceber.</small>' : 'Não é você.<small>Você é inocente. Descubra quem é o pai e não deixe ele sair.</small>';
+  return `<button class="envelope" data-acao="carta" aria-expanded="${cartaAberta}"><span class="fundo"></span><span class="folha gordo">${texto}</span><span class="frente">${cartaAberta ? 'Fechar a carta' : 'Abrir a carta'}</span></button>`;
+}
+
+function ficha(v       ) {
+  if (!v.eu.naPartida) return '<div class="ficha"><h2>Você está assistindo</h2><p>Você entra na próxima partida.</p></div>';
+  if (!fichaAberta) return `<div class="ficha"><h2>Sua ficha secreta</h2><p>Se estiver compartilhando a tela, pare antes de abrir.</p><div><button class="botao" data-acao="ficha">Abrir ficha</button></div></div>`;
+  return `<div class="ficha"><h2>Sua ficha secreta</h2><p>Você é: <b>${h(v.eu.papel)}</b></p>
+    ${v.eu.segredos.length ? `<div>Os outros ainda não sabem:<ul>${v.eu.segredos.map(s => `<li>${h(s.valor)}</li>`).join('')}</ul></div>` : '<p>Todos os seus segredos já vazaram.</p>'}
+    <p><b>Seu podre:</b> ${h(v.eu.podre)}</p>
+    ${v.eu.carta ? `<p><b>Sua carta:</b> ${v.eu.carta === 'pai' ? 'você é o pai.' : 'você não é o pai.'}</p>` : ''}
+    <div><button class="botao" data-acao="ficha">Esconder ficha</button></div></div>`;
+}
+
+const pista = (p                         ) => `<div class="pista"><strong>${p.charada ? 'Charada' : 'Investigação'}</strong><p>${h(p.texto)}</p><p class="indica">Aponta para: <b>${h(p.valor)}</b></p></div>`;
+
+function quadro(v       ) {
+  const votando = v.fase === 'votacao' && v.votacao;
+  const linha = (s          ) => {
+    const celulas = v.pistas.map(p => {
+      const t = s.tracos.find(t => t.traco === p.traco) ;
+      if (t.segredo) {
+        if (v.fase === 'pistas' && v.eu.naPartida && v.perguntasRestantes > 0)
+          return `<td><button class="segredo" data-acao="perguntar" data-id="${h(s.id)}" data-traco="${t.traco}" title="Perguntar para a moça sobre ${h(s.nome)}">${s.id === v.eu.id ? 'Seu segredo' : 'Segredo'}</button></td>`;
+        return `<td><span class="segredo parado">${s.id === v.eu.id ? 'Seu segredo' : 'Segredo'}</span></td>`;
+      }
+      return `<td class="${t.valor === p.valor ? 'bate' : ''}">${h(t.valor)}</td>`;
+    }).join('');
+    const conhecidas = v.pistas.filter(p => { const t = s.tracos.find(t => t.traco === p.traco) ; return !t.segredo && t.valor === p.valor; }).length;
+    const pode = votando && votando.possoVotar && s.id !== v.eu.id && votando.candidatos.includes(s.id);
+    const meu = votando && votando.meuVoto === s.id;
+    return `<tr class="${s.eliminado ? 'fora' : ''}"><th scope="row"><b>${h(s.nome)}</b>${s.id === v.eu.id ? ' (você)' : ''}<span>${h(s.papel)}${s.casa ? ', da casa' : ''}${s.ausente ? ', ausente' : ''}</span>
+      ${s.eliminado ? `<span>Saiu na rodada ${s.eliminado}</span>` : ''}
+      ${pode ? `<button class="votar ${meu ? 'meu' : ''}" data-acao="votar" data-id="${h(s.id)}">${meu ? 'Seu voto' : 'Não é o pai'}</button>` : ''}</th>
+      <td class="placar">${conhecidas} de ${v.pistas.length}</td>${celulas}</tr>`;
+  };
+  return `<section class="quadro"><h2>Quadro dos suspeitos</h2><p>Em amarelo, quem bate com a pista.${v.fase === 'pistas' && v.perguntasRestantes > 0 && v.eu.naPartida ? ' Clique num segredo para a moça contar para todo mundo.' : ''}</p>
+    <div class="rolagem"><table><thead><tr><th scope="col">Suspeito</th><th scope="col">Pistas que batem</th>${v.pistas.map(p => `<th scope="col">${h(p.nome)}<small>Pista: ${h(p.valor)}</small></th>`).join('')}</tr></thead>
+    <tbody>${v.suspeitos.map(linha).join('')}</tbody></table></div></section>`;
+}
+
+function telaMesa(v       ) {
+  const novas = v.pistas.filter(p => p.rodada === v.rodada);
+  const velhas = v.pistas.filter(p => p.rodada < v.rodada);
+  let rodape        ;
+  if (v.votacao) {
+    const q = v.votacao;
+    const situacao = q.final ? 'Votação final: só quem já saiu vota.' : q.desempate ? 'Deu empate. Votem de novo, só entre os empatados.' : `Votem em quem não é o pai. ${v.saem === 1 ? 'Sai 1 suspeito.' : `Saem ${v.saem} suspeitos.`}`;
+    const falta = q.faltam.length ? ` Falta votar: ${h(nomes(q.faltam))}.` : '';
+    rodape = barra(v, `<b>${situacao}</b>${falta}`, '<button class="botao" data-acao="fecharVotacao">Encerrar votação</button>');
+  } else {
+    const p = v.perguntasRestantes;
+    rodape = barra(v, `<b>Conversem e desconfiem.</b> ${p ? `A moça ainda responde ${p} ${p === 1 ? 'pergunta' : 'perguntas'}.` : 'A moça não responde mais nada nesta rodada.'}${v.souAnfitriao ? '' : ` ${h(v.anfitriao)} abre a votação.`}`, '<button class="botao" data-acao="abrirVotacao">Abrir votação</button>');
+  }
+  return `${topo(v)}<div class="mesa"><div class="coluna">
+      <section class="pistas"><h2>Pistas da rodada</h2>${novas.map(pista).join('')}
+        ${velhas.length ? `<details><summary>Ver pistas anteriores</summary>${velhas.map(pista).join('')}</details>` : ''}</section>
+      ${v.falas.length ? `<section class="falas"><h2>A moça contou</h2>${v.falas.map(f => `<div class="fala">${h(f.texto)}<small>${h(f.quem)} perguntou</small></div>`).join('')}</section>` : ''}
+      ${ficha(v)}</div>${quadro(v)}</div>${rodape}`;
+}
+
+function telaCarta(v       ) {
+  return `${topo(v)}<div class="palco"><h2>Chegou o resultado do DNA</h2>
+    <p>Todo mundo recebeu uma carta. Abra a sua sem ninguém ver. Se estiver compartilhando a tela, pare antes.</p>${envelope(v) || '<p>Você entra na próxima partida.</p>'}</div>
+    ${barra(v, v.souAnfitriao ? 'Quando todos tiverem lido, solte as pistas.' : `${h(v.anfitriao)} continua quando todos tiverem lido.`, botaoContinuar(v, 'Soltar as pistas'))}`;
+}
+
+function telaResultado(v       ) {
+  const r = v.resultado ;
+  const quem = r.eliminados.map(id => v.suspeitos.find(s => s.id === id) .nome);
+  const como = { votos: '', sorteio: 'Empatou de novo, então foi no sorteio.', pistas: 'Ninguém podia votar, então saiu quem batia com menos pistas.' }[r.como];
+  return `${topo(v)}<div class="palco azul"><h2>${h(nomes(quem))} ${quem.length > 1 ? 'saíram' : 'saiu'}</h2>${como ? `<p>${como}</p>` : ''}
+    ${r.votos.length ? `<ul class="votos">${r.votos.map(x => `<li><b>${h(x.de)}</b> votou em ${h(x.para)}</li>`).join('')}</ul>` : ''}
+    <p>Será que vocês acabaram de soltar o pai?</p></div>
+    ${barra(v, v.souAnfitriao ? 'Todo mundo pronto?' : `Esperando ${h(v.anfitriao)} continuar.`, botaoContinuar(v, 'Ver o que aconteceu'))}`;
+}
+
+function telaFim(v       ) {
+  const pai = v.suspeitos.find(s => s.id === v.fim .pai) ;
+  const escapou = v.fim .escapou;
+  const batem = v.pistas.filter(p => pai.tracos.find(t => t.traco === p.traco) .valor === p.valor).length;
+  return `${topo(v)}<div class="palco ${escapou ? 'rosa' : 'azul'}"><p>O pai era ${h(pai.nome)}</p>
+    <h2 class="carimbo">${escapou ? 'Pensão socioafetiva' : 'A justiça foi feita'}</h2>
+    <p>${escapou ? `${h(pai.nome)} saiu na rodada ${pai.eliminado} e deixou o bebê para vocês criarem.` : `${h(pai.nome)} sobrou por último. Os inocentes ganharam.`}</p>
+    <p>${batem} de ${v.pistas.length} pistas eram verdadeiras.</p></div>
+    ${barra(v, v.souAnfitriao ? 'Bora mais uma?' : `Esperando ${h(v.anfitriao)} começar outra.`, '<span><button class="linkinho" data-acao="voltarEspera">Voltar para a sala</button> &nbsp; <button class="botao" data-acao="comecar">Jogar de novo</button></span>')}`;
+}
+
+function desenhar() {
+  const html = !sessao || !v ? (sessao ? '<div class="palco"><p>Entrando na sala…</p></div>' : telaEntrada())
+    : v.fase === 'espera' ? telaEspera(v) : v.fase === 'carta' ? telaCarta(v)
+    : v.fase === 'resultado' ? telaResultado(v) : v.fase === 'fim' ? telaFim(v) : telaMesa(v);
+  if (html === ultimaTela) return; // nada mudou: não mexe no que a pessoa está lendo
+  ultimaTela = html;
+  const rolagem = app.querySelector('.rolagem')?.scrollLeft ?? 0;
+  const aberto = app.querySelector('details')?.open ?? false;
+  const foco = (document.activeElement                      )?.dataset;
+  const marca = foco?.acao ? `[data-acao="${foco.acao}"]${foco.id ? `[data-id="${CSS.escape(foco.id)}"]` : ''}` : null;
+  app.innerHTML = html;
+  const nova = app.querySelector('.rolagem');
+  if (nova) nova.scrollLeft = rolagem;
+  const detalhes = app.querySelector('details');
+  if (detalhes) detalhes.open = aberto;
+  if (marca) app.querySelector             (marca)?.focus();
+}
+
+// ---------- cliques ----------
+async function copiar() {
+  const codigo = sessao .codigo;
+  const link = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}?sala=${codigo}` : '';
+  try { await navigator.clipboard.writeText(link ? `Entra no DNA Teste: ${link}` : `Entra no DNA Teste. Código da sala: ${codigo}`); avisarBotao('copiar', 'Convite copiado'); }
+  catch { avisar('Não deu para copiar. Passe o código da sala.'); }
+}
+function avisarBotao(acao        , texto        ) {
+  const b = app.querySelector(`[data-acao="${acao}"]`);
+  if (b) b.textContent = texto;
+}
+
+app.addEventListener('click', ev => {
+  const b = (ev.target           ).closest             ('[data-acao]');
+  if (!b) return;
+  const { acao, id, traco, fase } = b.dataset;
+  switch (acao) {
+    case 'criar': {
+      const form = b.closest('form') ;
+      const nome = String(new FormData(form).get('nome')).trim();
+      if (!nome) { avisar('Escreva seu nome primeiro.'); form.querySelector                  ('[name=nome]') .focus(); return; }
+      agir('criar', { nome }); return;
+    }
+    case 'copiar': copiar(); return;
+    case 'ficha': fichaAberta = !fichaAberta; desenhar(); return;
+    case 'carta':
+      // Muda só o envelope, para a folha deslizar.
+      cartaAberta = !cartaAberta;
+      if (v) { const m = document.createElement('div'); m.innerHTML = envelope(v); const n = m.firstElementChild ;
+        b.querySelector('.folha') .innerHTML = n.querySelector('.folha') .innerHTML; b.querySelector('.frente') .textContent = n.querySelector('.frente') .textContent;
+        b.setAttribute('aria-expanded', String(cartaAberta)); ultimaTela = telaCarta(v); }
+      return;
+    default: agir(acao , { id, traco: traco === undefined ? undefined : Number(traco), fase });
+  }
+});
+app.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const d = new FormData(ev.target                   );
+  const codigo = String(d.get('codigo')).trim().toUpperCase();
+  if (codigo.length !== 5) { avisar('Digite as 5 letras do código, ou crie uma sala nova.'); return; }
+  agir('entrar', { nome: d.get('nome'), codigo });
+});
+
+desenhar();
+consultar();
+</script>
+</body>
+</html>
