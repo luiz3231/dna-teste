@@ -240,9 +240,9 @@ function telaEspera(v       ) {
     <div><h2>Como funciona</h2><br><div class="regras">
       <p><b>Um de vocês é o pai.</b> No começo ninguém sabe quem é, nem ele.</p>
       <p><b>A cada rodada saem duas pistas.</b> A maioria é verdadeira, mas algumas enganam.</p>
-      <p><b>Todo mundo tem segredos.</b> Pode mentir sobre eles, até alguém perguntar para a moça.</p>
-      <p><b>Votem em quem não é o pai.</b> O mais votado sai, mas continua votando.</p>
-      <p><b>No meio do jogo chega a carta.</b> Só o pai descobre que é ele. Aí ele tenta ser eliminado sem dar na cara.</p>
+      <p><b>Todo mundo tem segredos.</b> Pode mentir sobre eles, até alguém perguntar para a moça. Cada um faz uma pergunta por rodada.</p>
+      <p><b>Votem em quem não é o pai.</b> O mais votado sai, mas continua votando. Um por um, até sobrar o culpado.</p>
+      <p><b>Na segunda rodada chega a carta.</b> Antes dela ninguém sai. Só o pai descobre que é ele, e aí ele tenta ser eliminado sem dar na cara.</p>
       <p><b>Se o pai sobrar por último, os inocentes ganham.</b> Se ele for eliminado, ele escapou.</p>
     </div></div></div>`;
 }
@@ -278,7 +278,7 @@ function quadro(v       ) {
     const celulas = v.pistas.map(p => {
       const t = s.tracos.find(t => t.traco === p.traco) ;
       if (t.segredo) {
-        if (v.fase === 'pistas' && v.eu.naPartida && v.perguntasRestantes > 0)
+        if (v.fase === 'pistas' && v.eu.naPartida && v.perguntasRestantes > 0 && !v.jaPerguntei)
           return `<td><button class="segredo" data-acao="perguntar" data-id="${h(s.id)}" data-traco="${t.traco}" title="Perguntar para a moça sobre ${h(s.nome)}">${s.id === v.eu.id ? 'Seu segredo' : 'Segredo'}</button></td>`;
         return `<td><span class="segredo parado">${s.id === v.eu.id ? 'Seu segredo' : 'Segredo'}</span></td>`;
       }
@@ -292,7 +292,7 @@ function quadro(v       ) {
       ${pode ? `<button class="votar ${meu ? 'meu' : ''}" data-acao="votar" data-id="${h(s.id)}">${meu ? 'Seu voto' : 'Não é o pai'}</button>` : ''}</th>
       <td class="placar">${conhecidas} de ${v.pistas.length}</td>${celulas}</tr>`;
   };
-  return `<section class="quadro"><h2>Quadro dos suspeitos</h2><p>Em amarelo, quem bate com a pista.${v.fase === 'pistas' && v.perguntasRestantes > 0 && v.eu.naPartida ? ' Clique num segredo para a moça contar para todo mundo.' : ''}</p>
+  return `<section class="quadro"><h2>Quadro dos suspeitos</h2><p>Em amarelo, quem bate com a pista.${v.fase === 'pistas' && v.perguntasRestantes > 0 && v.eu.naPartida && !v.jaPerguntei ? ' Clique num segredo para a moça contar para todo mundo.' : ''}</p>
     <div class="rolagem"><table><thead><tr><th scope="col">Suspeito</th><th scope="col">Pistas que batem</th>${v.pistas.map(p => `<th scope="col">${h(p.nome)}<small>Pista: ${h(p.valor)}</small></th>`).join('')}</tr></thead>
     <tbody>${v.suspeitos.map(linha).join('')}</tbody></table></div></section>`;
 }
@@ -303,12 +303,12 @@ function telaMesa(v       ) {
   let rodape        ;
   if (v.votacao) {
     const q = v.votacao;
-    const situacao = q.final ? 'Votação final: só quem já saiu vota.' : q.desempate ? 'Deu empate. Votem de novo, só entre os empatados.' : `Votem em quem não é o pai. ${v.saem === 1 ? 'Sai 1 suspeito.' : `Saem ${v.saem} suspeitos.`}`;
+    const situacao = q.final ? 'Votação final: só quem já saiu vota.' : q.desempate ? 'Deu empate. Votem de novo, só entre os empatados.' : q.umVoto ? `${h(nomes(q.jaSairam))} já ${q.jaSairam.length > 1 ? 'saíram' : 'saiu'}. Falta ${q.vagas}: votem de novo, porque um voto só não tira ninguém.` : `Votem em quem não é o pai. ${v.saem === 1 ? 'Sai 1.' : `Saem ${v.saem}.`} Quem sobrar no fim assume o bebê.`;
     const falta = q.faltam.length ? ` Falta votar: ${h(nomes(q.faltam))}.` : '';
     rodape = barra(v, `<b>${situacao}</b>${falta}`, '<button class="botao" data-acao="fecharVotacao">Encerrar votação</button>');
   } else {
     const p = v.perguntasRestantes;
-    rodape = barra(v, `<b>Conversem e desconfiem.</b> ${p ? `A moça ainda responde ${p} ${p === 1 ? 'pergunta' : 'perguntas'}.` : 'A moça não responde mais nada nesta rodada.'}${v.souAnfitriao ? '' : ` ${h(v.anfitriao)} abre a votação.`}`, '<button class="botao" data-acao="abrirVotacao">Abrir votação</button>');
+    rodape = barra(v, `<b>Conversem e desconfiem.</b> ${p ? `A moça ainda responde ${p} ${p === 1 ? 'pergunta' : 'perguntas'}.` : 'A moça não responde mais nada nesta rodada.'}${v.saem ? '' : ' Ninguém sai antes da carta.'}${v.souAnfitriao ? '' : ` ${h(v.anfitriao)} ${v.saem ? 'abre a votação' : 'chama a carta'}.`}`, `<button class="botao" data-acao="abrirVotacao">${v.saem ? 'Abrir votação' : 'Receber a carta'}</button>`);
   }
   return `${topo(v)}<div class="mesa"><div class="coluna">
       <section class="pistas"><h2>Pistas da rodada</h2>${novas.map(pista).join('')}
